@@ -1,0 +1,51 @@
+server {
+
+	# PORTA HTTP
+	listen 80;
+
+	# DOMÍNIO
+	server_name dotenv.test;
+
+	# PASTA RAIZ DO PROJETO
+	root /var/www/html/dotenv/public_html;
+
+	# ARQUIVOS PADRÃO
+	index index.php index.html index.htm;
+
+	# LOGS
+	access_log /var/log/nginx/dotenv-access.log;
+	error_log  /var/log/nginx/dotenv-error.log;
+
+	# CORS
+	add_header Access-Control-Allow-Origin "*" always;
+	add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS" always;
+	add_header Access-Control-Allow-Headers "Origin, X-Requested-With, Content-Type, Accept, Authorization" always;
+
+	# TRATAMENTO DE OPTIONS
+	if ($request_method = OPTIONS) {
+	    return 204;
+	}
+
+	# URLS AMIGÁVEIS
+	#location / {
+	#    try_files $uri $uri/ /index.php?$query_string;
+	#}
+
+	# SUPORTE A PHP
+	location ~ \.php$ {
+
+	    include snippets/fastcgi-php.conf;
+
+	    # Ajuste conforme sua versão do PHP
+	    fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+
+	    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+	    include fastcgi_params;
+	}
+
+	# SEGURANÇA
+	 location ~ /\. {
+	    deny all;
+	 }
+
+}
